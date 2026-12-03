@@ -26,3 +26,7 @@ data (`r6/data.js`) a vzhled. Neoficiální fanouškovská hra, nesouvisí s Ubi
 Ve složce [`coh/`](coh/) je verze o Company of Heroes 1, 2 a 3. Vzácnost odpovědí vychází
 ze skutečných statistik hraní (coh3stats.com, coh2stats.com, cohdb.com, Steam); zdroje
 jsou rozepsané na začátku `coh/data.js`.
+
+## Letecké katastrofy
+Ve složce [`letectvi/`](letectvi/) je vědomostní edice o historii letectví. Body se počítají
+podle toho, jak známá je událost (zobrazení článku na anglické Wikipedii za 30 dní, XTools).
