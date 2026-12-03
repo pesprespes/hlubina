@@ -48,8 +48,16 @@
   .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
   .btn:disabled{opacity:.45;cursor:default}
   a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
-  .cohlink{background:linear-gradient(180deg,#d8c878,#9a8a3a);color:#1a1600}
-  .r6link{background:linear-gradient(180deg,#ffb347,#e8740c);color:#1a0d00;margin-top:8px}
+  .gamesbtn{background:linear-gradient(180deg,#b388ff,#7c4dff);color:#fff;margin-top:8px}
+  dialog.games{width:min(440px,92vw)}
+  dialog.games[open]{animation:pop .25s}
+  dialog.games::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+  .gamecard{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;transition:transform .1s,border-color .2s}
+  .gamecard:hover{transform:translateY(-2px)}
+  .gamecard b{display:block;font-size:19px;margin-bottom:4px}
+  .gamecard span{color:var(--muted);font-size:14px}
+  .gamecard.r6{background:linear-gradient(135deg,rgba(255,167,38,.18),transparent);border-color:rgba(255,167,38,.4)}
+  .gamecard.coh{background:linear-gradient(135deg,rgba(197,179,88,.18),transparent);border-color:rgba(197,179,88,.4)}
   .note{color:var(--muted);font-size:14px;text-align:center;margin-top:6px}
   .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:22px 0}
   .tier{border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-size:12px;color:var(--muted)}
@@ -126,8 +134,7 @@
     </div>
     <button class="btn" id="dailyBtn">Denní ponor</button>
     <button class="btn ghost" id="freeBtn">Volný ponor (neomezeně)</button>
-    <a class="btn r6link" href="r6/">🎯 Rainbow Six Siege edice →</a>
-    <a class="btn cohlink" href="coh/">🪖 Company of Heroes edice →</a>
+    <button class="btn gamesbtn" id="gamesBtn">🎮 HRY</button>
     <p class="note" id="introNote"></p>
   </section>
 
@@ -174,9 +181,20 @@
   </ul>
   <button class="btn" onclick="document.getElementById('help').close()">Rozumím</button>
 </dialog>
+<dialog id="games" class="games">
+  <h2>🎮 Herní edice</h2>
+  <p>Vyber si hru. Body se počítají podle skutečných statistik, co se hraje nejvíc a nejmíň.</p>
+  <a class="gamecard r6" href="r6/"><b>🎯 Rainbow Six Siege</b><span>Operátoři, mapy, zbraně, gadgety, esport</span></a>
+  <a class="gamecard coh" href="coh/"><b>🪖 Company of Heroes 1–3</b><span>Battlegroupy, commandeři, mapy, kampaně</span></a>
+  <button class="btn ghost" onclick="document.getElementById('games').close()">Zavřít</button>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
 <script src="game.js"></script>
+<script>
+  document.getElementById("gamesBtn").onclick = () => document.getElementById("games").showModal();
+  document.getElementById("games").addEventListener("click", e => { if (e.target.id === "games") e.target.close(); });
+</script>
 </body>
 </html>
