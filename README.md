@@ -21,3 +21,8 @@ přes GitHub Pages (Settings → Pages → Deploy from branch → `main` / root)
 Ve složce [`r6/`](r6/) je verze o Rainbow Six Siege (operátoři, mapy, zbraně, gadgety,
 slang, režimy, esport). Používá stejnou herní logiku ze sdíleného `game.js`, jen jiná
 data (`r6/data.js`) a vzhled. Neoficiální fanouškovská hra, nesouvisí s Ubisoftem.
+
+## Company of Heroes edice
+Ve složce [`coh/`](coh/) je verze o Company of Heroes 1, 2 a 3. Vzácnost odpovědí vychází
+ze skutečných statistik hraní (coh3stats.com, coh2stats.com, cohdb.com, Steam); zdroje
+jsou rozepsané na začátku `coh/data.js`.

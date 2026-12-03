@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hlubina: Company of Heroes edice</title>
+<meta name="description" content="Denní česká hra o Company of Heroes 1, 2 a 3: 7 zadání, 25 sekund, čím méně hraná věc, tím víc bodů.">
+<meta name="theme-color" content="#050a14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050a14; --ink:#e8f1ff; --muted:#8aa0bf; --line:rgba(160,200,255,.14);
+    --t1:#9fb3c8; --t2:#c5b358; --t3:#b388ff; --t4:#ffd54f; --bad:#ff6b6b;
+    --depth:0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% -10%, hsl(75 35% calc(24% - var(--depth)*18%) / 1), transparent 70%),
+      linear-gradient(180deg, hsl(80 15% calc(12% - var(--depth)*8%)), var(--bg) 70%);
+    background-attachment:fixed; min-height:100vh; overflow-x:hidden;
+    transition:background 1.2s ease;
+  }
+  #bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bub{position:absolute;bottom:-20px;border-radius:50%;border:1px solid rgba(180,220,255,.35);
+       background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(255,255,255,.02));
+       animation:rise linear forwards}
+  @keyframes rise{to{transform:translate(var(--dx),-110vh);opacity:0}}
+  main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:22px 18px 40px;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .logo{font-weight:800;letter-spacing:.18em;font-size:20px}
+  .logo span{color:var(--t2)}
+  .iconbtn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+  .iconbtn:hover{border-color:rgba(160,200,255,.4)}
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.on{display:flex}
+  h1{font-size:clamp(38px,10vw,60px);line-height:.95;margin:9vh 0 14px;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--t4)}
+  .lead{color:var(--muted);font-size:18px;line-height:1.45;margin:0 0 28px}
+  .btn{display:block;width:100%;padding:16px;border-radius:14px;border:0;font:inherit;font-weight:600;font-size:18px;cursor:pointer;
+       background:linear-gradient(180deg,#d8c878,#9a8a3a);color:#1a1600;margin-bottom:10px;transition:transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .note{color:var(--muted);font-size:14px;text-align:center;margin-top:6px}
+  .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:22px 0}
+  .tier{border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-size:12px;color:var(--muted)}
+  .tier b{display:block;font-size:17px;margin-bottom:2px}
+  .c1{color:var(--t1)}.c2{color:var(--t2)}.c3{color:var(--t3)}.c4{color:var(--t4)}.cx{color:var(--bad)}
+
+  /* hra */
+  .hud{display:flex;justify-content:space-between;align-items:baseline;font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--muted);margin:10px 0 6px}
+  .hud .depth{color:var(--ink);font-size:18px}
+  .dots{display:flex;gap:6px;margin-bottom:24px}
+  .dot{flex:1;height:5px;border-radius:3px;background:var(--line)}
+  .dot.d1{background:var(--t1)}.dot.d2{background:var(--t2)}.dot.d3{background:var(--t3)}.dot.d4{background:var(--t4)}.dot.dx{background:var(--bad)}.dot.now{background:#fff;opacity:.6}
+  .prompt{font-size:clamp(28px,7.5vw,40px);font-weight:800;line-height:1.08;margin:4vh 0 22px;letter-spacing:-.01em}
+  .timer{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:18px}
+  .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c5b358,#8b3a2a);transform-origin:left}
+  .timer.low i{background:var(--bad)}
+  form{display:flex;gap:8px}
+  input[type=text]{flex:1;min-width:0;padding:16px;border-radius:14px;border:1px solid rgba(160,200,255,.3);background:rgba(5,15,30,.6);
+       color:var(--ink);font:inherit;font-size:20px;outline:none}
+  input[type=text]:focus{border-color:#c5b358}
+  form .btn{width:auto;margin:0;padding:0 20px}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  .feedback{min-height:26px;margin:12px 2px;color:var(--muted);font-size:16px}
+  .used{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .used span{font-size:13px;color:var(--bad);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:3px 8px;text-decoration:line-through}
+
+  .reveal{margin-top:6px;border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(5,15,30,.55);animation:pop .3s}
+  @keyframes pop{from{transform:scale(.96);opacity:0}}
+  .reveal .big{font-size:26px;font-weight:800}
+  .reveal .lbl{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .reveal .pearls{color:var(--muted);font-size:15px;margin-top:12px;line-height:1.5}
+  .reveal .pearls b{color:var(--t4);font-weight:600}
+
+  /* výsledky */
+  .result-depth{font-size:clamp(56px,16vw,88px);font-weight:800;line-height:1;margin:6vh 0 4px;letter-spacing:-.03em}
+  .result-depth small{font-size:.35em;color:var(--muted);font-weight:600}
+  .rank{font-size:20px;color:var(--t2);margin-bottom:22px}
+  .rows{border-top:1px solid var(--line);margin-bottom:22px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:16px}
+  .row .q{color:var(--muted);font-size:13px}
+  .row .pts{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+  .stat b{display:block;font-size:24px}
+  .stat span{color:var(--muted);font-size:12px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#e8f1ff;color:#04111f;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;z-index:5;pointer-events:none}
+  .toast.on{opacity:1}
+  footer{margin-top:auto;padding-top:28px;color:var(--muted);font-size:12px;text-align:center;line-height:1.5}
+  footer a{color:var(--muted)}
+  dialog{background:#0b1626;color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:460px;padding:22px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h2{margin-top:0}
+  dialog p,dialog li{color:#c4d3e8;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="bubbles"></div>
+<main>
+  <header>
+    <a class="logo" href="../" style="color:inherit;text-decoration:none">HLUB<span>I</span>NA <span style="font-size:13px;letter-spacing:.08em">CoH</span></a>
+    <button class="iconbtn" id="helpBtn" aria-label="Jak hrát">?</button>
+  </header>
+
+  <!-- ÚVOD -->
+  <section class="screen on" id="sIntro">
+    <h1>Company<br>of <em>Heroes</em>.</h1>
+    <p class="lead">CoH1, CoH2 i CoH3: battlegroupy, commandeři, mapy, frakce a mise kampaní. Body podle skutečných statistik: čím méně se věc hraje, tím víc bodů. Mechanized a Red Ball Express zná každý.</p>
+    <div class="tiers">
+      <div class="tier"><b class="c1">10</b>běžná</div>
+      <div class="tier"><b class="c2">35</b>méně častá</div>
+      <div class="tier"><b class="c3">70</b>vzácná</div>
+      <div class="tier"><b class="c4">100</b>perla</div>
+    </div>
+    <button class="btn" id="dailyBtn">Denní ponor</button>
+    <button class="btn ghost" id="freeBtn">Volný ponor (neomezeně)</button>
+    <a class="btn ghost" href="../" style="text-align:center;text-decoration:none">← Zpět na klasickou Hlubinu</a>
+    <p class="note" id="introNote"></p>
+  </section>
+
+  <!-- HRA -->
+  <section class="screen" id="sGame">
+    <div class="hud"><span id="hudRound">1 / 7</span><span class="depth" id="hudDepth">0 m</span></div>
+    <div class="dots" id="dots"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="timer" id="timer"><i id="timerBar"></i></div>
+    <div id="inputWrap">
+      <form id="form" autocomplete="off">
+        <input type="text" id="answer" placeholder="Napiš odpověď…" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button class="btn" type="submit">↵</button>
+      </form>
+      <div class="feedback" id="feedback"></div>
+      <div class="used" id="used"></div>
+    </div>
+    <div id="revealWrap"></div>
+  </section>
+
+  <!-- VÝSLEDEK -->
+  <section class="screen" id="sResult">
+    <div class="result-depth" id="resDepth">0 <small>m</small></div>
+    <div class="rank" id="resRank"></div>
+    <div class="rows" id="resRows"></div>
+    <div class="stats" id="resStats"></div>
+    <button class="btn" id="shareBtn">Sdílet výsledek</button>
+    <button class="btn ghost" id="againBtn">Volný ponor</button>
+    <button class="btn ghost" id="homeBtn">Zpět na hladinu</button>
+    <a class="btn ghost" href="../" style="text-align:center;text-decoration:none">Klasická Hlubina</a>
+  </section>
+
+  <footer>Neoficiální fanouškovská hra. Nijak nesouvisí s Relic Entertainment ani SEGA, Company of Heroes je jejich ochranná známka. Data: coh3stats.com, coh2stats.com, cohdb.com, Steam. Inspirováno hrou <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a>. Odpovědi a vzácnost jsou ručně sestavené odhady. Chybí ti nějaká správná odpověď? Napiš do Issues na GitHubu.</footer>
+</main>
+
+<dialog id="help">
+  <h2>Jak hrát</h2>
+  <ul>
+    <li>Dostaneš zadání, třeba <b>„Battlegroupy v CoH3“</b>, a 25 sekund. Názvy map, commanderů a battlegroup piš anglicky, jako ve hře. Slovo „Doctrine“ nebo „Battlegroup“ můžeš vynechat.</li>
+    <li>Napiš <b>jednu</b> správnou odpověď. Když ji neznáme, můžeš to zkusit znovu, dokud běží čas.</li>
+    <li>Body podle vzácnosti: běžná 10, méně častá 35, vzácná 70, perla 100.</li>
+    <li>Každý bod = 10 metrů hloubky. Maximum je 7 000 m.</li>
+    <li>Diakritika a drobné překlepy nevadí.</li>
+    <li>Denní ponor je pro všechny stejný a mění se o půlnoci. Volný ponor můžeš hrát pořád dokola.</li>
+  </ul>
+  <button class="btn" onclick="document.getElementById('help').close()">Rozumím</button>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+  window.HRA = {
+    jmeno: "Hlubina CoH", klic: "hlubina-coh", seed: "hlubina-coh-",
+    hodnosti: [[6000,"⭐ Generál"],[5000,"🎖️ Plukovník"],[4000,"🎖️ Major"],[3000,"🪖 Kapitán"],[2000,"🪖 Poručík"],[1200,"🔰 Seržant"],[600,"🔰 Desátník"],[0,"🔰 Vojín"]]
+  };
+</script>
+<script src="../game.js"></script>
+</body>
+</html>
