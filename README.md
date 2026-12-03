@@ -16,3 +16,8 @@ odpovědi svislítkem `|`.
 ## Spuštění
 Je to čisté HTML + JS bez sestavování. Stačí otevřít `index.html`, nebo hostovat
 přes GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
+
+## R6 edice
+Ve složce [`r6/`](r6/) je verze o Rainbow Six Siege (operátoři, mapy, zbraně, gadgety,
+slang, režimy, esport). Používá stejnou herní logiku ze sdíleného `game.js`, jen jiná
+data (`r6/data.js`) a vzhled. Neoficiální fanouškovská hra, nesouvisí s Ubisoftem.
